@@ -76,7 +76,7 @@ export class StallController {
 
   deleteStall = async (req: Request, res: Response) => {
     const { id } = req.validated!.params as { id: number };
-    const stall = await this.stallService.deleteStall(id);
+    const stall = await this.stallService.deleteStall(id, req.user!);
     res.status(200).json({
       status: "success",
       message: "Warung berhasil dihapus",

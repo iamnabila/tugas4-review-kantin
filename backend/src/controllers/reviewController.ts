@@ -15,7 +15,7 @@ export class ReviewController {
 
   deleteReview = async (req: Request, res: Response) => {
     const { id } = req.validated!.params as { id: number };
-    const review = await this.reviewService.deleteReview(id);
+    const review = await this.reviewService.deleteReview(id, req.user!);
     res.status(200).json({
       status: "success",
       message: "Review berhasil dihapus",

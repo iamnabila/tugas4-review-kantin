@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { getDb } from "../db/index.ts";
+import { getDb, type DbOrTx } from "../db/index.ts";
 import { flags, likes, reviews, users } from "../db/schema.ts";
 
 export interface CreateReviewInput {
@@ -29,8 +29,8 @@ export class ReviewRepository {
       .orderBy(reviews.id);
   }
 
-  async findById(id: number) {
-    const db = await getDb();
+  async findById(id: number, tx?: DbOrTx) {
+    const db = tx ?? (await getDb());
     const rows = await db
       .select({
         id: reviews.id,
@@ -49,8 +49,8 @@ export class ReviewRepository {
     return rows[0];
   }
 
-  async create(input: CreateReviewInput) {
-    const db = await getDb();
+  async create(input: CreateReviewInput, tx?: DbOrTx) {
+    const db = tx ?? (await getDb());
     const rows = await db
       .insert(reviews)
       .output()
@@ -65,8 +65,8 @@ export class ReviewRepository {
   }
 
   // Like & flag milik review ini dihapus dulu supaya foreign key tidak menolak.
-  async remove(id: number) {
-    const db = await getDb();
+  async remove(id: number, tx?: DbOrTx) {
+    const db = tx ?? (await getDb());
     await db.delete(likes).where(eq(likes.reviewId, id));
     await db.delete(flags).where(eq(flags.reviewId, id));
     const rows = await db.delete(reviews).where(eq(reviews.id, id)).output();
