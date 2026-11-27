@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { getDb } from "../db/index.ts";
+import { getDb, type DbOrTx } from "../db/index.ts";
 import { menuItems, stalls } from "../db/schema.ts";
 
 export interface CreateMenuItemInput {
@@ -26,8 +26,9 @@ export class MenuItemRepository {
       .orderBy(menuItems.id);
   }
 
-  async findById(id: number) {
-    const db = await getDb();
+  // tx opsional: kalau diisi, query ikut transaksi yang sedang berjalan.
+  async findById(id: number, tx?: DbOrTx) {
+    const db = tx ?? (await getDb());
     const rows = await db
       .select({
         id: menuItems.id,
@@ -48,8 +49,8 @@ export class MenuItemRepository {
     return db.select().from(menuItems).where(eq(menuItems.stallId, stallId));
   }
 
-  async create(input: CreateMenuItemInput) {
-    const db = await getDb();
+  async create(input: CreateMenuItemInput, tx?: DbOrTx) {
+    const db = tx ?? (await getDb());
     const rows = await db
       .insert(menuItems)
       .output()
@@ -62,8 +63,8 @@ export class MenuItemRepository {
     return rows[0];
   }
 
-  async update(id: number, input: Partial<CreateMenuItemInput>) {
-    const db = await getDb();
+  async update(id: number, input: Partial<CreateMenuItemInput>, tx?: DbOrTx) {
+    const db = tx ?? (await getDb());
     const rows = await db
       .update(menuItems)
       .set({
@@ -79,8 +80,8 @@ export class MenuItemRepository {
     return rows[0];
   }
 
-  async remove(id: number) {
-    const db = await getDb();
+  async remove(id: number, tx?: DbOrTx) {
+    const db = tx ?? (await getDb());
     const rows = await db
       .delete(menuItems)
       .where(eq(menuItems.id, id))
