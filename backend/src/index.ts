@@ -45,12 +45,15 @@ app.get("/health", async (_req: Request, res: Response) => {
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/stalls", stallRouter);
 
+// Tugas 5: audit log (admin-only, dicek di dalam router).
+// Dipasang di /api/audit-logs  dan /api/v1/audit-logs (dipakai frontend).
+app.use(["/api/audit-logs", "/api/v1/audit-logs"], auditLogRouter);
+
 // Endpoint lama Tugas 2 (admin = semua endpoint)
 app.use("/users", authenticate, authorize("admin"), userRouter);
 app.use("/menu-items", adminForWrites, menuItemRouter);
 app.use("/likes", authenticate, authorize("admin"), likeRouter);
 app.use("/flags", authenticate, authorize("admin"), flagRouter);
-app.use("/audit-logs", authenticate, authorize("admin"), auditLogRouter);
 app.use("/reviews", reviewRouter);
 
 app.use(notFound); // wajib setelah semua route

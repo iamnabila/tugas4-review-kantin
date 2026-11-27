@@ -142,17 +142,6 @@ export const openApiSpec = {
           },
         },
       },
-      AuditLogInput: {
-        type: "object",
-        required: ["userId", "action", "targetTable", "targetId"],
-        properties: {
-          userId: { type: "integer", example: 1 },
-          action: { type: "string", example: "UPDATE" },
-          targetTable: { type: "string", example: "STALLS" },
-          targetId: { type: "integer", example: 1 },
-          metadata: { type: "string", example: '{"note":"contoh"}' },
-        },
-      },
       Error: {
         type: "object",
         properties: {
@@ -341,21 +330,6 @@ export const openApiSpec = {
         },
       },
     },
-    "/audit-logs": {
-      get: {
-        tags: ["Audit Logs"],
-        summary: "Daftar audit log — admin",
-        security: auth,
-        responses: { 200: ok("Daftar audit log"), 401: r401, 403: r403 },
-      },
-      post: {
-        tags: ["Audit Logs"],
-        summary: "Tambah audit log — admin",
-        security: auth,
-        requestBody: jsonBody("#/components/schemas/AuditLogInput"),
-        responses: { 201: ok("Audit log dibuat"), 401: r401, 403: r403 },
-      },
-    },
     "/reviews": {
       get: {
         tags: ["Reviews"],
@@ -410,6 +384,95 @@ export const openApiSpec = {
         summary: "Profil user dari token — login (semua role)",
         security: auth,
         responses: { 200: ok("Data user"), 401: r401 },
+      },
+    },
+    "/api/v1/auth/logout": {
+      post: {
+        tags: ["Auth"],
+        summary: "Logout dan mencatat audit LOGOUT — login (semua role)",
+        security: auth,
+        responses: { 200: ok("Logout berhasil"), 401: r401 },
+      },
+    },
+    "/api/v1/audit-logs": {
+      get: {
+        tags: ["Audit Logs"],
+        summary: "Daftar audit log + filter + pagination — admin",
+        security: auth,
+        parameters: [
+          {
+            name: "page",
+            in: "query",
+            schema: { type: "integer", minimum: 1, default: 1 },
+          },
+          {
+            name: "pageSize",
+            in: "query",
+            schema: { type: "integer", minimum: 1, maximum: 100, default: 20 },
+          },
+          {
+            name: "action",
+            in: "query",
+            schema: { type: "string", maxLength: 50 },
+            example: "LOGOUT",
+          },
+          {
+            name: "targetTable",
+            in: "query",
+            schema: { type: "string", maxLength: 50 },
+            example: "USERS",
+          },
+          {
+            name: "targetId",
+            in: "query",
+            schema: { type: "integer", minimum: 1 },
+          },
+          {
+            name: "userId",
+            in: "query",
+            schema: { type: "integer", minimum: 1 },
+          },
+          {
+            name: "from",
+            in: "query",
+            schema: { type: "string", format: "date" },
+            example: "2026-11-01",
+          },
+          {
+            name: "to",
+            in: "query",
+            schema: { type: "string", format: "date" },
+            example: "2026-11-30",
+          },
+        ],
+        responses: {
+          200: ok("{ status, data: { items, pagination } }"),
+          400: errorResponse("Parameter filter tidak valid", {
+            status: "fail",
+            message: "Validasi gagal",
+            errors: [{ field: "pageSize", message: "pageSize maksimal 100" }],
+          }),
+          401: r401,
+          403: r403,
+        },
+      },
+    },
+    "/api/v1/audit-logs/{id}": {
+      get: {
+        tags: ["Audit Logs"],
+        summary: "Detail satu catatan audit — admin",
+        security: auth,
+        parameters: [idParam],
+        responses: {
+          200: ok("{ status, data } berisi satu catatan audit"),
+          400: r400,
+          401: r401,
+          403: r403,
+          404: errorResponse("Catatan audit tidak ada", {
+            status: "fail",
+            message: "Catatan audit tidak ditemukan",
+          }),
+        },
       },
     },
     "/api/v1/stalls": {
