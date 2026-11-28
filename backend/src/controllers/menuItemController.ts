@@ -43,7 +43,10 @@ export class MenuItemController {
 
   createMenuItem = async (req: Request, res: Response): Promise<Response> => {
     try {
-      const item = await this.menuItemService.createMenuItem(req.body);
+      const item = await this.menuItemService.createMenuItem(
+        req.body,
+        req.user!,
+      );
       return res.status(201).json({ status: "success", data: item });
     } catch (error) {
       return this.handleError(res, error);
@@ -55,6 +58,7 @@ export class MenuItemController {
       const item = await this.menuItemService.updateMenuItem(
         Number(req.params.id),
         req.body,
+        req.user!,
       );
       return res.status(200).json({ status: "success", data: item });
     } catch (error) {
@@ -66,6 +70,7 @@ export class MenuItemController {
     try {
       const item = await this.menuItemService.deleteMenuItem(
         Number(req.params.id),
+        req.user!,
       );
       return res.status(200).json({ status: "success", data: item });
     } catch (error) {

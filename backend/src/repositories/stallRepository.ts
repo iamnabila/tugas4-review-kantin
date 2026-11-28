@@ -1,5 +1,5 @@
 import { and, count, eq, inArray, like, type SQL } from "drizzle-orm";
-import { getDb } from "../db/index.ts";
+import { getDb, type DbOrTx } from "../db/index.ts";
 import { flags, likes, menuItems, reviews, stalls } from "../db/schema.ts";
 
 export interface FindAllParams {
@@ -45,14 +45,14 @@ export class StallRepository {
     return { rows, total: Number(totals[0]?.total ?? 0) };
   }
 
-  async findById(id: number) {
-    const db = await getDb();
+  async findById(id: number, tx?: DbOrTx) {
+    const db = tx ?? (await getDb());
     const rows = await db.select().from(stalls).where(eq(stalls.id, id));
     return rows[0];
   }
 
-  async create(input: CreateStallInput) {
-    const db = await getDb();
+  async create(input: CreateStallInput, tx?: DbOrTx) {
+    const db = tx ?? (await getDb());
     const rows = await db
       .insert(stalls)
       .output()
@@ -68,8 +68,8 @@ export class StallRepository {
     return rows[0];
   }
 
-  async update(id: number, input: Partial<CreateStallInput>) {
-    const db = await getDb();
+  async update(id: number, input: Partial<CreateStallInput>, tx?: DbOrTx) {
+    const db = tx ?? (await getDb());
     const rows = await db
       .update(stalls)
       .set({
@@ -88,8 +88,8 @@ export class StallRepository {
 
   // Hapus warung beserta data yang bergantung padanya (menu, review, like, flag),
   // karena foreign key di database tidak memakai ON DELETE CASCADE.
-  async remove(id: number) {
-    const db = await getDb();
+  async remove(id: number, tx?: DbOrTx) {
+    const db = tx ?? (await getDb());
 
     const stallReviews = await db
       .select({ id: reviews.id })

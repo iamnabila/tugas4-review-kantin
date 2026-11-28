@@ -1,6 +1,6 @@
 # Ulas Kantin
 
-Aplikasi web untuk melihat dan mengelola data warung kantin kampus beserta rating ulasannya. Proyek ini mengintegrasikan frontend React dengan backend REST API dari Tugas 2–3 (Praktikum Rekayasa Sistem Informasi).
+Aplikasi web untuk melihat dan mengelola data warung kantin kampus beserta rating ulasannya. Proyek ini mengintegrasikan frontend React dengan backend REST API dari Tugas 2–3 (Praktikum Rekayasa Sistem Informasi). Tugas 5 menambahkan audit log yang bersifat append-only.
 
 - Nama: Nabila Azzahra Putri
 - NIM: L0225042
@@ -23,6 +23,7 @@ Seluruh komunikasi frontend ke backend memakai **Axios** (instance di `frontend/
 - Detail warung
 - Tambah, ubah, dan hapus warung sesuai hak akses
 - Register, login, profil (`/auth/me`), dan logout
+- Halaman Audit Log khusus admin: filter, pagination, dan modal detail (Tugas 5)
 - Hak akses per role:
 
 | Aksi                         | Publik | Customer | Owner                | Admin |
@@ -57,6 +58,7 @@ tugas4_praktikum_rsi/
    3. `02-schema.sql`
    4. `03-seed.sql`
    5. `04-create-login-tugas.sql`
+   6. `05-audit-log-tugas5.sql` (Tugas 5: trigger append-only, permission INSERT/SELECT, index audit). Jalankan memakai akun sa / Windows Authentication.
 
 ## 2. Menjalankan backend
 
@@ -141,5 +143,17 @@ Dibuat oleh `npm run seed:auth`. Password semua akun: `password123`.
 | POST   | `/api/v1/stalls`                                | Owner, Admin            |
 | PUT    | `/api/v1/stalls/:id`                            | Owner (miliknya), Admin |
 | DELETE | `/api/v1/stalls/:id`                            | Admin                   |
+| POST   | `/api/v1/auth/logout`                           | Sudah login             |
+| GET    | `/api/v1/audit-logs` (alias `/api/audit-logs`)  | Admin                   |
+| GET    | `/api/v1/audit-logs/:id`                        | Admin                   |
 
 Endpoint lain (ulasan, menu, pengguna) dapat dilihat di Swagger.
+
+## Tugas 5: Audit Log
+
+- Aksi yang dicatat: `LOGIN`, `LOGOUT` (metadata `role`, `ip_address`, `user_agent`, `result`), `CREATE_MENU`, `UPDATE_MENU`, `DELETE_MENU`, serta bonus `CREATE_STALL`, `UPDATE_STALL`, `DELETE_STALL`, `CREATE_REVIEW`, `DELETE_REVIEW`.
+- Audit mutasi data ditulis dalam transaksi yang sama dengan perubahan datanya. Audit login/logout bersifat best-effort.
+- Tabel `AUDIT_LOGS` append-only: trigger `TR_AUDIT_LOGS_AppendOnly` menolak UPDATE/DELETE, dan akun aplikasi hanya punya izin INSERT dan SELECT.
+- Filter `GET /api/audit-logs`: `page`, `pageSize` (1–100), `action`, `targetTable`, `targetId`, `userId`, `from`, `to` (YYYY-MM-DD). Parameter lain ditolak 400.
+- Halaman frontend: menu **Audit Log** (khusus admin) di `http://localhost:5173/audit-logs`.
+- Uji validasi: `cd backend && npm test`. Script uji database: `backend/src/db/06-uji-audit-log.sql`.

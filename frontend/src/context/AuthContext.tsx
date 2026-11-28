@@ -13,7 +13,7 @@ interface AuthValue {
   loading: boolean;
   sessionExpired: boolean;
   login: (email: string, password: string) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -48,9 +48,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSessionExpired(false);
   }
 
-  function logout() {
-    localStorage.removeItem("token");
-    setUser(null);
+  // Panggil POST /auth/logout dulu (selagi token masih ada) supaya audit
+  // LOGOUT tercatat. Apa pun hasilnya, token tetap dihapus dari browser.
+  async function logout() {
+    try {
+      await authApi.logout();
+    } catch {
+      // logout di sisi browser tetap jalan walau request gagal
+    } finally {
+      localStorage.removeItem("token");
+      setUser(null);
+    }
   }
 
   return (

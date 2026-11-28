@@ -4,14 +4,22 @@ import { UserRepository } from "../repositories/userRepository.ts";
 import { AppError } from "../utils/AppError.ts";
 import type { UserResponseDto } from "../dtos/userDto.ts";
 import type { LoginBody, RegisterBody } from "../schemas/authSchema.ts";
+import { AuditLogService } from "./auditLogService.ts";
+import type { RequestContext } from "../utils/requestContext.ts";
 
 type UserRow = NonNullable<Awaited<ReturnType<UserRepository["findById"]>>>;
+type CurrentUser = { id: number; role: "admin" | "owner" | "customer" };
 
 export class AuthService {
   private userRepository: UserRepository;
+  private auditLogService: AuditLogService;
 
-  constructor(userRepository: UserRepository = new UserRepository()) {
+  constructor(
+    userRepository: UserRepository = new UserRepository(),
+    auditLogService: AuditLogService = new AuditLogService(),
+  ) {
     this.userRepository = userRepository;
+    this.auditLogService = auditLogService;
   }
 
   private toDto(row: UserRow): UserResponseDto {
@@ -40,7 +48,7 @@ export class AuthService {
     return this.toDto(row);
   }
 
-  async login(input: LoginBody) {
+  async login(input: LoginBody, context: RequestContext) {
     const row = await this.userRepository.findByEmail(input.email);
     const valid = row
       ? await bcrypt
@@ -54,7 +62,17 @@ export class AuthService {
       process.env.JWT_SECRET!,
       { expiresIn: "1d" },
     );
-    return { token, user: this.toDto(row) };
+    const user = this.toDto(row);
+
+    // Best-effort: kalau audit gagal, login TETAP berhasil.
+    await this.auditLogService.recordAuth("LOGIN", user, context);
+
+    return { token, user };
+  }
+
+  // Best-effort: kalau audit gagal, logout TETAP berhasil.
+  async logout(user: CurrentUser, context: RequestContext): Promise<void> {
+    await this.auditLogService.recordAuth("LOGOUT", user, context);
   }
 
   async me(userId: number): Promise<UserResponseDto> {

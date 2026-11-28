@@ -54,3 +54,38 @@ export interface StallInput {
   location?: string;
   description?: string;
 }
+
+// ---------- Tugas 5: audit log ----------
+export interface AuditLog {
+  id: number;
+  userId: number;
+  userName: string | null;
+  userEmail: string | null;
+  action: string;
+  targetTable: string;
+  targetId: number;
+  metadata: Record<string, unknown> | null;
+  createdAt: string;
+}
+
+export interface AuditPagination {
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface AuditLogPage {
+  items: AuditLog[];
+  pagination: AuditPagination;
+}
+
+// Semua filter opsional. String kosong = tidak dikirim ke backend.
+export interface AuditFilter {
+  action: string;
+  targetTable: string;
+  targetId: string;
+  userId: string;
+  from: string;
+  to: string;
+}

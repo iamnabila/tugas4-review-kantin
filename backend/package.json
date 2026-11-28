@@ -10,7 +10,8 @@
     "dev": "tsx watch src/index.ts",
     "predev": "npm run docs:gen",
     "docs:gen": "tsx src/docs/swagger.ts",
-    "seed:auth": "tsx src/db/seedAuth.ts"
+    "seed:auth": "tsx src/db/seedAuth.ts",
+    "test": "node --import tsx --test tests/auditLogSchema.test.ts"
   },
   "type": "commonjs",
   "dependencies": {

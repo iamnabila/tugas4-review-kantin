@@ -18,5 +18,6 @@ authRouter.post(
   authController.login,
 );
 authRouter.get("/me", authenticate, authController.me);
+authRouter.post("/logout", authenticate, authController.logout);
 
 export { authRouter };

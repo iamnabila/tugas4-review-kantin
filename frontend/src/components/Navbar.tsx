@@ -14,8 +14,8 @@ export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  function handleLogout() {
-    logout();
+  async function handleLogout() {
+    await logout();
     navigate("/");
   }
 
@@ -49,6 +49,16 @@ export default function Navbar() {
             >
               Warung
             </NavLink>
+            {user?.role === "admin" && (
+              <NavLink
+                to="/audit-logs"
+                className={({ isActive }) =>
+                  `px-2 py-2 font-extrabold uppercase tracking-wide ${isActive ? "underline decoration-[3px] underline-offset-[6px]" : ""}`
+                }
+              >
+                Audit Log
+              </NavLink>
+            )}
 
             {canCreate(user) && (
               <Link to="/stalls/new" className={ui.btnPrimary}>
