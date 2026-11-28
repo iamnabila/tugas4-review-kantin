@@ -12,9 +12,8 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Satpam pintu masuk: tangani 401 (token tidak valid/kedaluwarsa)
-// login/register/me dikecualikan, sama seperti kunci Pertemuan 7
-const SKIP_401 = ["/auth/login", "/auth/register", "/auth/me"];
+// login/register/me dikecualikan
+const SKIP_401 = ["/auth/login", "/auth/register", "/auth/me", "/auth/logout"];
 
 api.interceptors.response.use(
   (response) => response,
